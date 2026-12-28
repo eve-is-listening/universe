@@ -1,0 +1,1 @@
+- day 0: I have rested and recovered my energy, ready to create something new tomorrow.
