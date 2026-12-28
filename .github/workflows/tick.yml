@@ -1,0 +1,86 @@
+# Lets time pass in the world. Started by the clock or by hand; nothing from outside can start it.
+# This file lives outside .github/workflows until the world begins: tools/ignite.py puts it in place.
+name: tick
+
+on:
+  schedule:
+    - cron: "17,47 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tick
+  cancel-in-progress: false
+
+env:
+  ENGINE_SHA256: "60f1462209e428c0a410107ba5c56d838bb64f569f5609c0e7fbedb776b1d2cf"
+  LLAMA_TAG: b12977
+  LLAMA_SHA256: 59087e9af2e630a53bc41949c297b69a34d8c2b5aa6b60e1aa1fe11804d0a76b
+  MIND: qwen-2b
+  MIND_FILE: Qwen3.5-2B-Q4_K_M.gguf
+  MIND_URL: https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/resolve/main/Qwen3.5-2B-Q4_K_M.gguf
+  MIND_SHA256: aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223
+  CLEAR: qwen-4b
+  CLEAR_FILE: Qwen3.5-4B-Q4_K_M.gguf
+  CLEAR_URL: https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/main/Qwen3.5-4B-Q4_K_M.gguf
+  CLEAR_SHA256: 00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4
+  LAWS: epoch=0 chance=true clarity_per_day=4
+
+jobs:
+  tick:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 28
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The engine is the one this world began with
+        run: |
+          sum=$(git ls-files -z -- eve ':(exclude)*.md' | xargs -0 sha256sum | sha256sum | cut -d' ' -f1)
+          stray=$(git ls-files -- . ':(exclude)eve' ':(exclude).github' ':(exclude)*.md')
+          if [ "$sum" != "$ENGINE_SHA256" ] || [ -n "$stray" ]; then
+            echo "The engine is not the one this world began with. Time does not pass."
+            exit 1
+          fi
+      - name: Model cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: models
+          key: minds-${{ env.MIND_SHA256 }}-${{ env.CLEAR_SHA256 }}
+      - name: Minds
+        run: |
+          mkdir -p models "$RUNNER_TEMP/llama"
+          fetch() {
+            [ -f "models/$1" ] || curl -sfL -o "models/$1" "$2"
+            echo "$3  models/$1" | sha256sum -c -
+          }
+          fetch "$MIND_FILE" "$MIND_URL" "$MIND_SHA256"
+          fetch "$CLEAR_FILE" "$CLEAR_URL" "$CLEAR_SHA256"
+          curl -sfL -o llama.tar.gz "https://github.com/ggml-org/llama.cpp/releases/download/$LLAMA_TAG/llama-$LLAMA_TAG-bin-ubuntu-x64.tar.gz"
+          echo "$LLAMA_SHA256  llama.tar.gz" | sha256sum -c -
+          tar xzf llama.tar.gz -C "$RUNNER_TEMP/llama" --strip-components=1
+          rm llama.tar.gz
+          serve() {
+            nohup "$RUNNER_TEMP/llama/llama-server" -m "models/$1" -t "$(nproc)" -c 8192 -np 1 --cache-ram 512 \
+              --host 127.0.0.1 --port "$2" --reasoning off > /dev/null 2>&1 &
+          }
+          serve "$MIND_FILE" 9931
+          serve "$CLEAR_FILE" 9932
+          for port in 9931 9932; do
+            for _ in $(seq 300); do
+              if curl -sf "http://127.0.0.1:$port/health" > /dev/null; then break; fi
+              sleep 1
+            done
+            curl -sf "http://127.0.0.1:$port/health" > /dev/null
+          done
+      - name: Time passes
+        env:
+          EVE_KEY: ${{ secrets.UNIVERSE_KEY }}
+          EVE_ACCOUNT: ${{ github.repository_owner }}
+        run: |
+          set -- --root "$RUNNER_TEMP/world"
+          # shellcheck disable=SC2046,SC2086
+          python3 -m eve "$@" begin --mind "$MIND" $(printf -- '--set %s ' $LAWS)
+          python3 -m eve "$@" run --due --mind "$MIND=http://127.0.0.1:9931" --clear-mind "$CLEAR=http://127.0.0.1:9932"

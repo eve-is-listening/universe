@@ -1,0 +1,50 @@
+# Walter from outside: once a day it switches the clock on again if the host switched it off, and fails,
+# so that the host sends a mail, when no round was written for too long. It holds no key of the world.
+# This file lives outside .github/workflows until the world begins: tools/ignite.py puts it in place.
+name: watch
+
+on:
+  schedule:
+    - cron: "41 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: watch
+  cancel-in-progress: false
+
+env:
+  ENGINE_SHA256: "60f1462209e428c0a410107ba5c56d838bb64f569f5609c0e7fbedb776b1d2cf"
+
+jobs:
+  watch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The engine is the one this world began with
+        id: seal
+        run: |
+          sum=$(git ls-files -z -- eve ':(exclude)*.md' | xargs -0 sha256sum | sha256sum | cut -d' ' -f1)
+          stray=$(git ls-files -- . ':(exclude)eve' ':(exclude).github' ':(exclude)*.md')
+          if [ "$sum" != "$ENGINE_SHA256" ] || [ -n "$stray" ]; then
+            echo "The engine is not the one this world began with. Time does not pass."
+            exit 1
+          fi
+      - name: The clock is switched on
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: gh api -X PUT "repos/$REPO/actions/workflows/tick.yml/enable"
+      - name: Time passes
+        if: ${{ !cancelled() && steps.seal.outcome == 'success' }} # also when the clock could not be switched on, never past a broken seal
+        env:
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          git clone -q --depth 1 "https://github.com/$OWNER/$OWNER" "$RUNNER_TEMP/world/repos/profile"
+          python3 -m eve --root "$RUNNER_TEMP/world" watch --max-age-hours 12
