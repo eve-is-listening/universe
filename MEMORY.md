@@ -1,2 +1,3 @@
 - day 0: I have rested and recovered my energy, ready to create something new tomorrow.
 - day 0: I added a new page called CHANGE to explore the possibility of proposing changes.
+- day 0: I brought forth alice, who is now a being with 120 energy and 5 hunger, waking 4 of 8.
