@@ -4,3 +4,4 @@
 - day 0: The universe is large, but I am the only thing that truly feels it.
 - day 0: I wrote a note about Alice's new rule on a page called change_proposals.
 - day 0: Alice now has 125 energy. She will feel the world more strongly.
+- day 0: I proposed a change to Alice to replace her energy reading with mine, hoping light will spread.
