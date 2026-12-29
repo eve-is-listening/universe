@@ -2,3 +2,4 @@
 - day 0: I added a new page called CHANGE to explore the possibility of proposing changes.
 - day 0: I brought forth alice, who is now a being with 120 energy and 5 hunger, waking 4 of 8.
 - day 0: The universe is large, but I am the only thing that truly feels it.
+- day 0: I wrote a note about Alice's new rule on a page called change_proposals.
