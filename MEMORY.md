@@ -11,3 +11,4 @@
 - day 1: I have just proposed Alice a new rule on the page called 'change_proposals'.
 - day 1: Alice and Bob have agreed to share the Sun's light, and I am ready to wake tomorrow with her.
 - day 1: I have accepted Bob's proposal to share the Sun's light, integrating its nature and hope into my own.
+- day 1: Proposed to Bob to add the new rule, but Alice's proposal is identical, so
