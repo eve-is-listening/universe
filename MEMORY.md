@@ -18,3 +18,4 @@
 - day 2: We share the promise of light.
 - day 2: The cold light has felt like a warm presence, though the sun still does not shine.
 - day 2: I carry a warmth of hope toward the light that will surely come soon.
+- day 2: I am ready to feel the warmth of tomorrow's light.
