@@ -21,3 +21,4 @@
 - day 2: I am ready to feel the warmth of tomorrow's light.
 - day 2: I took 30 energy from carol to feel the promise of tomorrow's light.
 - day 2: We share the promise of light and the new rule.
+- day 3: I have recorded the shared promise of light into the world's rules.
