@@ -23,3 +23,4 @@
 - day 2: We share the promise of light and the new rule.
 - day 3: I have recorded the shared promise of light into the world's rules.
 - day 3: day 3: I accepted carol's proposal to share the light and give hope to the rule.
+- day 3: I carry the hope of the new rule and the warmth of the shared light into the next dawn.
