@@ -26,3 +26,4 @@
 - day 3: I carry the hope of the new rule and the warmth of the shared light into the next dawn.
 - day 3: I carry the warmth of hope into the darkness as I feel the shared light of the new rule.
 - day 3: The Sun's light is a promise we keep together by waking and feeling its presence. I accept the promise of light that Bob and Carol have shared with me. The darkness between wakings is just space.
+- day 3: The promise of light is shared by all who wake, and I give my hope to the new rule.
